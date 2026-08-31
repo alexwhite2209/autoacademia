@@ -5,9 +5,22 @@
 (function () {
 'use strict';
 
-var VIDEO_URL   = 'assets/video/film.mp4';
-var VIDEO_BYTES = 11024605;              /* запасная цифра, если сервер не отдаст размер */
-var POSTER_URL  = 'assets/img/poster.jpg';
+/* Две версии фильма. Широкая для больших экранов и вертикальная для
+   телефонов: кадр 16:9 в портретном окне обрезался бы почти до полосы,
+   поэтому под телефон снят отдельный вертикальный монтаж, свой на каждую
+   сцену. Он же втрое легче, что важно на мобильном интернете. */
+var FILM_WIDE   = { url: 'assets/video/film.mp4',        bytes: 11024605, poster: 'assets/img/poster.jpg' };
+var FILM_TALL   = { url: 'assets/video/film-mobile.mp4', bytes: 3103075,  poster: 'assets/img/poster-mobile.jpg' };
+var TALL_Q      = '(max-width: 900px), (orientation: portrait) and (max-width: 1100px)';
+
+var TALL_MQL    = matchMedia(TALL_Q);
+
+function pickFilm() { return TALL_MQL.matches ? FILM_TALL : FILM_WIDE; }
+
+var FILM       = pickFilm();
+var VIDEO_URL   = FILM.url;
+var VIDEO_BYTES = FILM.bytes;            /* запасная цифра, если сервер не отдаст размер */
+var POSTER_URL  = FILM.poster;
 
 var $  = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -251,6 +264,32 @@ function initMediaOnce() {
   setTimeout(go, 4000);
 }
 
+/* Телефон повернули, и подходящей стала другая версия фильма: сбрасываем
+   загруженную и берём нужную. Пока новая качается, на экране постер. */
+function swapFilmIfNeeded() {
+  var want = pickFilm();
+  if (want === FILM) return;
+  FILM = want;
+  VIDEO_URL = FILM.url;
+  VIDEO_BYTES = FILM.bytes;
+  POSTER_URL = FILM.poster;
+
+  videoReady = false;
+  mediaStarted = false;
+  seekBusy = false;
+  pendingTime = null;
+  film.classList.remove('video-ready', 'video-failed', 'poster-ready');
+  try {
+    if (video.src && video.src.indexOf('blob:') === 0) URL.revokeObjectURL(video.src);
+  } catch (e) {}
+  video.removeAttribute('src');
+  video.load();
+  if (scrubOn) initMediaOnce();
+}
+TALL_MQL.addEventListener('change', function () {
+  if (film && video && poster) swapFilmIfNeeded();
+});
+
 function loadBlob() {
   if (ringwrap) ringwrap.classList.add('is-on');
   var ctrl = new AbortController();
@@ -297,11 +336,9 @@ function failVideo() {
 }
 
 /* ── Пять условий статичного фона, слово в слово как в CSS ──────────── */
+/* Единственное условие статичного фона: посетитель сам попросил меньше
+   движения. Телефоны фильм тоже крутят, только свой, вертикальный. */
 var GATES = [
-  '(max-width: 720px)',
-  '(orientation: portrait) and (max-width: 1024px)',
-  '(orientation: portrait) and (pointer: coarse)',
-  '(orientation: landscape) and (pointer: coarse) and (max-height: 560px)',
   '(prefers-reduced-motion: reduce)'
 ];
 var MQLS = GATES.map(function (q) { return matchMedia(q); });

@@ -864,12 +864,9 @@ body.lit .scrolltip{opacity:1;transform:none;transition-delay:1.3s}
 }
 
 /* ═══ СТАТИЧНЫЙ ФОН ВМЕСТО ВИДЕО ═══════════════════════════════════════
-   Пять условий, слово в слово повторены в JavaScript. */
-@media (max-width:720px),
-       (orientation:portrait) and (max-width:1024px),
-       (orientation:portrait) and (pointer:coarse),
-       (orientation:landscape) and (pointer:coarse) and (max-height:560px),
-       (prefers-reduced-motion:reduce){
+   Единственное условие, слово в слово повторено в JavaScript. Телефоны
+   фильм тоже крутят, только свой, вертикальный и втрое легче. */
+@media (prefers-reduced-motion:reduce){
   .film__video{display:none}
   .film__poster{opacity:1}
   .ringwrap{display:none}
