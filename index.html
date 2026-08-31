@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Автошкола «АвтоАкадемия», Нижний Новгород</title>
+<meta name="description" content="Обучение на категории B, A, A1 и M в Нижнем Новгороде. Свой автодром, практика по всему городу, восемь филиалов, рассрочка без процентов.">
+<meta name="theme-color" content="#0E0F12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 172'%3E%3Cpath d='M100 10 190 162 146 162 100 84 54 162 10 162Z' fill='%23FFD200'/%3E%3Cpath d='M80 118 120 118 133 140 67 140Z' fill='%23FFD200'/%3E%3Cpath d='M2 168C14 148 34 120 62 88 90 56 118 38 141 26l11 10C120 68 98 106 80 168Z' fill='%23101216'/%3E%3C/svg%3E">
+
+<!-- DEPLOY STEP: подставить настоящий адрес сайта в og:url и og:image -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Автошкола «АвтоАкадемия», Нижний Новгород">
+<meta property="og:description" content="Свой автодром, практика по всему городу, восемь филиалов, рассрочка без процентов.">
+<meta property="og:url" content="">
+<meta property="og:image" content="">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="is-loading">
+
+<!-- ══ СПРАЙТ ЛОГОТИПА ══════════════════════════════════════════════════
+     Вектор снят с оригинального логотипа клиента: жёлтая А, сквозь неё
+     идёт чёрная дорога с разметкой. Марка не переработана, только
+     оцифрована. Если у автошколы есть исходник в кривых, подменить здесь. -->
+<svg class="sprite" aria-hidden="true" width="0" height="0" focusable="false">
+  <symbol id="mark" viewBox="0 0 200 172">
+    <path class="mk-a" d="M100 10 190 162 146 162 100 84 54 162 10 162Z"/>
+    <path class="mk-a" d="M80 118 120 118 133 140 67 140Z"/>
+    <path class="mk-road" d="M2 168C14 148 34 120 62 88 90 56 118 38 141 26l11 10C120 68 98 106 80 168Z"/>
+    <path class="mk-dash" d="M42 164C56 142 74 120 96 96" stroke-width="11" stroke-dasharray="17 15"/>
+    <path class="mk-dash" d="M100 92C118 70 132 52 147 34" stroke-width="5" stroke-dasharray="10 11"/>
+  </symbol>
+</svg>
+
+<!-- ══ ПРЕЛОАДЕР ═══════════════════════════════════════════════════════ -->
+<div class="loader" id="loader">
+  <div class="loader__stage">
+    <svg class="loader__mark" viewBox="0 0 200 172" aria-hidden="true">
+      <path class="mk-a" d="M100 10 190 162 146 162 100 84 54 162 10 162Z"/>
+      <path class="mk-a" d="M80 118 120 118 133 140 67 140Z"/>
+      <path class="mk-road" d="M2 168C14 148 34 120 62 88 90 56 118 38 141 26l11 10C120 68 98 106 80 168Z"/>
+      <path class="mk-dash" d="M42 164C56 142 74 120 96 96" stroke-width="11" stroke-dasharray="17 15"/>
+      <path class="mk-dash" d="M100 92C118 70 132 52 147 34" stroke-width="5" stroke-dasharray="10 11"/>
+      <path id="loaderPath" d="M41 166C58 140 78 114 100 92 120 70 134 52 147 34" fill="none" stroke="none"/>
+      <g id="loaderCar" class="loader__car">
+        <rect x="-13" y="-9" width="26" height="15" rx="4"/>
+        <rect x="-9" y="-14" width="18" height="8" rx="3" opacity=".55"/>
+        <rect class="lamp" x="-12" y="-3.5" width="5" height="3" rx="1"/>
+        <rect class="lamp" x="7" y="-3.5" width="5" height="3" rx="1"/>
+      </g>
+    </svg>
+    <p class="loader__word"><span>Автошкола</span><b>АВТОАКАДЕМИЯ</b></p>
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+  </div>
+</div>
+
+<a class="skip" href="#main">Перейти к содержанию</a>
+
+<!-- ══ ФИЛЬМ: фиксированный слой под всей страницей ════════════════════ -->
+<div class="film" id="film" aria-hidden="true">
+  <div class="film__poster" id="filmPoster"></div>
+  <video class="film__video" id="filmVideo" preload="none" muted playsinline tabindex="-1"></video>
+  <div class="film__grade"></div>
+  <div class="film__scrim" id="filmScrim"></div>
+  <div class="film__grain"></div>
+</div>
+
+<div class="ringwrap" id="ringwrap" aria-hidden="true">
+  <svg class="ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="126" style="stroke-dashoffset:var(--ld,126)"/></svg>
+</div>
+
+<!-- ══ ШАПКА ═══════════════════════════════════════════════════════════ -->
+<header class="nav" id="nav">
+  <a class="nav__logo" href="#top" aria-label="АвтоАкадемия, на главную">
+    <svg class="nav__mark" viewBox="0 0 200 172" aria-hidden="true"><use href="#mark"></use></svg>
+    <span class="nav__word"><i>Автошкола</i><b>АВТОАКАДЕМИЯ</b></span>
+  </a>
+  <nav class="nav__links" aria-label="Разделы сайта">
+    <a href="#categories">Категории</a>
+    <a href="#learning">Обучение</a>
+    <a href="#prices">Цены</a>
+    <a href="#fleet">Автопарк</a>
+    <a href="#branches">Филиалы</a>
+    <a href="#faq">Вопросы</a>
+    <a href="documents.html">Документы</a>
+  </nav>
+  <div class="nav__side">
+    <a class="nav__tel" href="tel:+78314164200">+7 (831) 416-42-00</a>
+    <button class="btn btn--accent btn--sm js-open" type="button">Записаться</button>
+  </div>
+  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i></i><i></i></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav class="menu__inner" aria-label="Разделы сайта">
+    <a href="#categories">Категории</a>
+    <a href="#learning">Обучение</a>
+    <a href="#prices">Цены</a>
+    <a href="#fleet">Автопарк</a>
+    <a href="#branches">Филиалы</a>
+    <a href="#faq">Вопросы</a>
+    <a href="documents.html">Документы</a>
+    <a class="menu__tel" href="tel:+78314164200">+7 (831) 416-42-00</a>
+    <button class="btn btn--accent js-open" type="button">Записаться на обучение</button>
+  </nav>
+</div>
+
+<!-- ══ СЧЁТЧИК ГЛАВ ════════════════════════════════════════════════════ -->
+<aside class="hud" id="hud" aria-hidden="true">
+  <ol class="hud__list">
+    <li><b>01</b><span>Старт</span></li>
+    <li><b>02</b><span>Теория</span></li>
+    <li><b>03</b><span>За рулём</span></li>
+    <li><b>04</b><span>Город</span></li>
+    <li><b>05</b><span>Права</span></li>
+  </ol>
+  <div class="hud__rail"><i id="hudRail"></i></div>
+</aside>
+
+<main id="main" tabindex="-1">
+<span id="top"></span>
+
+<!-- ══════════ АКТ 1 · сцена «Старт» ══════════════════════════════════ -->
+<div class="act" data-scene="0">
+
+  <section class="hero band band--first" data-band>
+    <div class="band__stage">
+      <div class="band__box hero__box">
+        <p class="kicker">Нижний Новгород, с 2012 года</p>
+        <h1 class="hero__h" data-split="word">Научим водить. <em>Уверенно и безопасно.</em></h1>
+        <p class="hero__sub">От первого занятия до получения водительских прав.</p>
+        <div class="hero__cta">
+          <a class="btn btn--accent" href="#categories">Выбрать категорию</a>
+          <button class="btn btn--ghost js-open" type="button">Записаться на обучение</button>
+        </div>
+        <ul class="chips">
+          <li>Свой автодром</li>
+          <li>Дистанционная теория</li>
+          <li>Занятия в выходные</li>
+          <li>Рассрочка без %</li>
+        </ul>
+      </div>
+      <div class="scrolltip" aria-hidden="true"><i></i><span>Листайте</span></div>
+    </div>
+  </section>
+
+  <section class="band" data-band data-ch="1">
+    <div class="band__stage">
+      <div class="band__box">
+        <p class="chapter"><b>01</b> Старт</p>
+        <h2 class="band__h" data-split="word">Ты приходишь без опыта.</h2>
+        <p class="band__p">Так начинают почти все. Мы доводим до прав.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Выбери свой путь ──────────────────────────────────────────── -->
+  <section class="sec sec--paths" id="categories">
+    <div class="wrap">
+      <header class="head">
+        <p class="kicker">Категории</p>
+        <h2 class="h2" data-split="word">Выбери свой путь.</h2>
+        <p class="lede">Четыре разные дороги. Начало у всех одно.</p>
+      </header>
+
+      <!-- Картинки категорий кладутся сюда: assets/img/categories/*.jpg
+           Пока файла нет, карточка показывает градиентную сцену. -->
+      <div class="paths" id="paths">
+        <article class="path is-open" data-path="b" >
+          <div class="path__scene">
+            <video class="path__vid" src="assets/video/cat/b.mp4" poster="assets/img/categories/b.jpg"
+                   muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </div>
+          <div class="path__body">
+            <p class="path__cat">Категория B</p>
+            <h3 class="path__h">Автомобиль</h3>
+            <p class="path__p">Площадка, город, экзамен. Механика или автомат, машину выбираете сами.</p>
+            <p class="path__price">от 52 000 ₽</p>
+            <button class="btn btn--accent btn--sm js-open" type="button" data-cat="B">Выбрать</button>
+          </div>
+          <p class="path__spine"><b>B</b><span>Автомобиль</span></p>
+        </article>
+
+        <article class="path" data-path="a" >
+          <div class="path__scene">
+            <video class="path__vid" src="assets/video/cat/a.mp4" poster="assets/img/categories/a.jpg"
+                   muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </div>
+          <div class="path__body">
+            <p class="path__cat">Категории A и A1</p>
+            <h3 class="path__h">Мотоцикл</h3>
+            <p class="path__p">Посадка, баланс, манёвры. Два месяца от нуля до уверенной езды.</p>
+            <p class="path__price">12 000 ₽</p>
+            <button class="btn btn--accent btn--sm js-open" type="button" data-cat="A / A1">Выбрать</button>
+          </div>
+          <p class="path__spine"><b>A</b><span>Мотоцикл</span></p>
+        </article>
+
+        <article class="path" data-path="m" >
+          <div class="path__scene">
+            <video class="path__vid" src="assets/video/cat/m.mp4" poster="assets/img/categories/m.jpg"
+                   muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </div>
+          <div class="path__body">
+            <p class="path__cat">Категория M</p>
+            <h3 class="path__h">Мопед и скутер</h3>
+            <p class="path__p">Лёгкий старт. Первая категория и уверенность в потоке.</p>
+            <p class="path__price">12 000 ₽</p>
+            <button class="btn btn--accent btn--sm js-open" type="button" data-cat="M">Выбрать</button>
+          </div>
+          <p class="path__spine"><b>M</b><span>Мопед</span></p>
+        </article>
+
+        <article class="path" data-path="q" >
+          <div class="path__scene">
+            <video class="path__vid" src="assets/video/cat/q.mp4" poster="assets/img/categories/q.jpg"
+                   muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </div>
+          <div class="path__body">
+            <p class="path__cat">Категория A1</p>
+            <h3 class="path__h">Квадроцикл и снегоход</h3>
+            <p class="path__p">Отдельная техника, отдельный курс, короткий срок.</p>
+            <p class="path__price">10 000 ₽</p>
+            <button class="btn btn--accent btn--sm js-open" type="button" data-cat="Квадроцикл / снегоход">Выбрать</button>
+          </div>
+          <p class="path__spine"><b>A1</b><span>Квадроцикл</span></p>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════ АКТ 2 · сцена «Теория» ═════════════════════════════════ -->
+<div class="act" data-scene="1">
+
+  <section class="band" data-band data-ch="2">
+    <div class="band__stage">
+      <div class="band__box">
+        <p class="chapter"><b>02</b> Теория</p>
+        <h2 class="band__h" data-split="char">Правила, знаки, ситуации.</h2>
+        <p class="band__p">Дистанционно. Дома, в дороге, когда удобно.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Как проходит обучение + интерактив ────────────────────────── -->
+  <section class="sec sec--learn" id="learning">
+    <div class="wrap">
+      <header class="head head--split">
+        <div>
+          <p class="kicker">Обучение</p>
+          <h2 class="h2" data-split="word">Пять шагов до прав.</h2>
+        </div>
+        <p class="lede">Зажмите кнопку и проедьте маршрут целиком. Отпустите, и машина откатится назад, как на настоящем подъёме.</p>
+      </header>
+
+      <div class="ride" id="ride">
+        <div class="ride__track">
+          <svg class="ride__road" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+            <path class="ride__asphalt" d="M0 34 H1000 V86 H0 Z"/>
+            <path class="ride__mark" d="M0 60 H1000" stroke-dasharray="26 22"/>
+          </svg>
+          <div class="ride__car" id="rideCar" aria-hidden="true">
+            <svg viewBox="0 0 84 34"><path d="M4 26v-6c0-3 3-5 7-6l9-1 8-7c2-2 5-3 8-3h16c3 0 6 1 8 3l7 7 9 1c5 1 7 3 7 6v6z"/><circle cx="24" cy="27" r="5"/><circle cx="60" cy="27" r="5"/></svg>
+          </div>
+          <div class="ride__flag" aria-hidden="true"></div>
+        </div>
+
+        <ol class="ride__steps" id="rideSteps">
+          <li><b>01</b><span>Теория дистанционно</span></li>
+          <li><b>02</b><span>Практика на своём автодроме</span></li>
+          <li><b>03</b><span>График с 6:00 до 22:00</span></li>
+          <li><b>04</b><span>Внутренний экзамен</span></li>
+          <li><b>05</b><span>Экзамен в ГИБДД</span></li>
+        </ol>
+
+        <div class="ride__foot">
+          <button class="ride__btn" id="rideBtn" type="button">
+            <span class="ride__btnfill"></span>
+            <span class="ride__btnlabel">Зажмите и проедьте маршрут</span>
+          </button>
+          <div class="ride__prize" id="ridePrize" hidden>
+            <p class="ride__prizeh">Маршрут пройден.</p>
+            <p class="ride__prizep">Примерно так же выглядит и настоящий путь: три с половиной месяца, и права у вас.</p>
+            <button class="btn btn--accent js-open" type="button">Записаться на обучение</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════ АКТ 3 · сцена «За рулём» ═══════════════════════════════ -->
+<div class="act" data-scene="2">
+
+  <section class="band" data-band data-ch="3">
+    <div class="band__stage">
+      <div class="band__box">
+        <p class="chapter"><b>03</b> За рулём</p>
+        <h2 class="band__h" data-split="word">Первый раз всегда страшно.</h2>
+        <p class="band__p">Рядом инструктор, который объясняет, а не кричит.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Автопарк ──────────────────────────────────────────────────── -->
+  <section class="sec sec--fleet" id="fleet">
+    <div class="wrap">
+      <header class="head head--split">
+        <div>
+          <p class="kicker">Автопарк</p>
+          <h2 class="h2" data-split="word">Машины, на которых вы поедете.</h2>
+        </div>
+        <p class="lede">Все в собственности автошколы. Отечественные и импортные, есть автомат. Машину и инструктора выбираете вы, а не расписание.</p>
+      </header>
+    </div>
+
+    <div class="rail" id="fleetRail">
+      <div class="rail__track" id="fleetTrack">
+        <figure class="car"><img src="assets/img/fleet/c02.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c05.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c01.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c09.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c14.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c03.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c11.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c07.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c13.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c17.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c16.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+        <figure class="car"><img src="assets/img/fleet/c10.jpg" alt="Учебный автомобиль автошколы «АвтоАкадемия»" loading="lazy" width="1200" height="800"></figure>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="rail__ctrl">
+        <button class="rail__btn" id="fleetPrev" type="button" aria-label="Предыдущие машины">‹</button>
+        <button class="rail__btn" id="fleetNext" type="button" aria-label="Следующие машины">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Цены ──────────────────────────────────────────────────────── -->
+  <section class="sec sec--prices" id="prices">
+    <div class="wrap">
+      <header class="head">
+        <p class="kicker">Цены</p>
+        <h2 class="h2" data-split="word">Сколько это стоит.</h2>
+        <p class="lede">Цена курса, а не первого взноса. Одинаковая во всех восьми филиалах.</p>
+      </header>
+
+      <div class="prices">
+        <article class="price"><h3>«В», механическая КПП</h3><p class="price__v">от 52 000 ₽</p><p class="price__d">Полный курс: теория, площадка, город, экзамен</p></article>
+        <article class="price"><h3>«В», автоматическая КПП</h3><p class="price__v">от 55 000 ₽</p><p class="price__d">Для тех, кто не планирует механику</p></article>
+        <article class="price"><h3>«В», группа выходного дня</h3><p class="price__v">от 52 000 ₽</p><p class="price__d">Занятия в субботу и воскресенье</p></article>
+        <article class="price"><h3>«В», индивидуальное</h3><p class="price__v">от 62 000 ₽</p><p class="price__d">Свой график и свой инструктор</p></article>
+        <article class="price"><h3>«А», «А1», «М»</h3><p class="price__v">12 000 ₽</p><p class="price__d">Мотоцикл, лёгкий мотоцикл, мопед и скутер</p></article>
+        <article class="price"><h3>«А1», квадроцикл и снегоход</h3><p class="price__v">10 000 ₽</p><p class="price__d">Короткий курс на отдельную технику</p></article>
+      </div>
+      <p class="price__note">Пакет обучения «Стандарт», включающий всё необходимое по законодательству РФ. Доступны и другие пакеты и опции на выбор.</p>
+
+      <div class="money">
+        <article class="money__card">
+          <h3>Рассрочка без процентов</h3>
+          <p>Без банка и без переплаты. Категория «В» делится на три платежа: до начала занятий, через месяц и через два месяца остаток.</p>
+        </article>
+        <article class="money__card">
+          <h3>Вернёте 13% через налоговую</h3>
+          <p>Обучение в автошколе попадает под налоговый вычет. В конце курса объясним, как его оформить.</p>
+        </article>
+        <article class="money__card money__card--list">
+          <h3>Скидки</h3>
+          <ul>
+            <li>Приведи друга<b>1 000 ₽</b></li>
+            <li>Студенческий<b>1 000 ₽</b></li>
+            <li>Ветеранам боевых действий<b>1 000 ₽</b></li>
+            <li>Пенсионерам<b>1 000 ₽</b></li>
+            <li>Несколько категорий сразу<b>индивидуально</b></li>
+          </ul>
+          <p class="money__fine">Скидки не суммируются.</p>
+        </article>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn btn--accent js-open" type="button">Записаться</button>
+        <button class="btn btn--ghost js-open" type="button" data-mode="consult">Получить консультацию</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════ АКТ 4 · сцена «Город» ══════════════════════════════════ -->
+<div class="act" data-scene="3">
+
+  <section class="band" data-band data-ch="4">
+    <div class="band__stage">
+      <div class="band__box">
+        <p class="chapter"><b>04</b> Город</p>
+        <h2 class="band__h" data-split="char">Площадка, манёвры, поток.</h2>
+        <p class="band__p">Свой автодром во дворе. Приехать можно в любой день.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Филиалы ───────────────────────────────────────────────────── -->
+  <section class="sec sec--branches" id="branches">
+    <div class="wrap">
+      <header class="head">
+        <p class="kicker">Филиалы</p>
+        <h2 class="h2" data-split="word">Восемь адресов по городу.</h2>
+        <p class="lede">Приокский, Ленинский, Московский и Советский районы, плюс Анкудиновский парк. Цены везде одни.</p>
+      </header>
+
+      <div class="branches">
+        <div class="branches__map">
+          <!-- Настоящий снимок карты города, не рисованная схема.
+               Точки поверх расставлены по районам из карточек справа. -->
+          <svg viewBox="0 0 975 700" role="img" aria-label="Карта Нижнего Новгорода с восемью филиалами автошколы">
+            <image href="assets/img/branches-map.jpg" x="0" y="0" width="975" height="700" preserveAspectRatio="xMidYMid slice"/>
+            <rect width="975" height="700" fill="#0A0B0E" opacity=".24" pointer-events="none"/>
+            <g id="mapPins" class="map__pins"></g>
+          </svg>
+          <p class="branches__note">Схема условная. Точный адрес и как доехать, в карточке филиала.</p>
+        </div>
+
+        <ol class="branches__list" id="branchList">
+          <li class="branch is-active" data-pin="332,412">
+            <p class="branch__area">Приокский район</p>
+            <h3 class="branch__addr">пр. Гагарина, д. 166, оф. 221</h3>
+            <p class="branch__extra">Остановка НИТЕЛ</p>
+            <a class="branch__tel" href="tel:+79108755818">+7 (910) 875-58-18</a>
+            <p class="branch__time">пн-чт 9:00-18:00, пт 9:00-17:00</p>
+          </li>
+          <li class="branch" data-pin="344,338">
+            <p class="branch__area">Приокский район</p>
+            <h3 class="branch__addr">пр. Гагарина, д. 115а</h3>
+            <a class="branch__tel" href="tel:+79875445333">+7 (987) 544-53-33</a>
+            <p class="branch__time">пн-чт 9:00-18:00, пт 9:00-17:00</p>
+          </li>
+          <li class="branch" data-pin="356,258">
+            <p class="branch__area">Приокский район</p>
+            <h3 class="branch__addr">пр. Гагарина, д. 92</h3>
+            <p class="branch__extra">Остановка Электрон</p>
+            <a class="branch__tel" href="tel:+79108755818">+7 (910) 875-58-18</a>
+            <p class="branch__time">пн-чт 9:00-18:00, пт 9:00-17:00</p>
+          </li>
+          <li class="branch" data-pin="372,296">
+            <p class="branch__area">Приокский район</p>
+            <h3 class="branch__addr">ул. Медицинская, д. 1а</h3>
+            <a class="branch__tel" href="tel:+79867559678">+7 (986) 755-96-78</a>
+            <p class="branch__time">пн-чт 9:00-18:00, пт 9:00-17:00</p>
+          </li>
+          <li class="branch" data-pin="206,336">
+            <p class="branch__area">Ленинский район</p>
+            <h3 class="branch__addr">пр. Ленина, д. 30В</h3>
+            <p class="branch__extra">Здесь же собственный автодром</p>
+            <a class="branch__tel" href="tel:+78312129808">+7 (831) 212-98-08</a>
+            <p class="branch__time">пн-чт 9:00-18:00, пт 9:00-17:00</p>
+          </li>
+          <li class="branch" data-pin="136,146">
+            <p class="branch__area">Московский район</p>
+            <h3 class="branch__addr">ул. Народная, д. 22</h3>
+            <p class="branch__extra">Вход со двора, напротив ТЦ Бурнаковский</p>
+            <a class="branch__tel" href="tel:+78314161549">+7 (831) 416-15-49</a>
+            <p class="branch__time">пн-пт 9:00-17:00</p>
+          </li>
+          <li class="branch" data-pin="421,214">
+            <p class="branch__area">Советский район</p>
+            <h3 class="branch__addr">ул. Полтавская, д. 32, оф. 9</h3>
+            <a class="branch__tel" href="tel:+79601632005">+7 (960) 163-20-05</a>
+            <p class="branch__time">пн-чт 9:00-18:00, пт 9:00-17:00</p>
+          </li>
+          <li class="branch" data-pin="520,446">
+            <p class="branch__area">Анкудиновский парк</p>
+            <h3 class="branch__addr">ул. Русская, д. 3</h3>
+            <a class="branch__tel" href="tel:+79873996916">+7 (987) 399-69-16</a>
+            <p class="branch__time">пн-пт 9:00-17:30</p>
+          </li>
+        </ol>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn btn--accent js-open" type="button" data-mode="branch">Выбрать ближайший филиал</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════ АКТ 5 · сцена «Права» ══════════════════════════════════ -->
+<div class="act" data-scene="4">
+
+  <section class="band" data-band data-ch="5">
+    <div class="band__stage">
+      <div class="band__box">
+        <p class="chapter"><b>05</b> Права</p>
+        <h2 class="band__h" data-split="word">Практика вождения по всему городу.</h2>
+        <p class="band__p">К экзамену районы и маршруты уже знакомы.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Вопросы ───────────────────────────────────────────────────── -->
+  <section class="sec sec--faq" id="faq">
+    <div class="wrap">
+      <header class="head">
+        <p class="kicker">Вопросы</p>
+        <h2 class="h2" data-split="word">То, что спрашивают чаще всего.</h2>
+      </header>
+
+      <div class="faq" id="faqList">
+        <details class="qa"><summary><span>Сколько длится обучение?</span></summary><div class="qa__b"><p>Категория «В» занимает 3,5-4 месяца. Категории «А» и «А1» около двух месяцев. Как показывает практика, это оптимальный срок: успеваете выучить правила, освоить управление и подготовиться к экзамену.</p></div></details>
+        <details class="qa"><summary><span>Сколько стоит обучение целиком?</span></summary><div class="qa__b"><p>Цена курса указана в блоке «Цены», она одинаковая во всех филиалах. Это пакет «Стандарт», в него входит всё, что требует законодательство. Есть и другие пакеты, менеджер расскажет при записи.</p></div></details>
+        <details class="qa"><summary><span>Можно ли учиться дистанционно?</span></summary><div class="qa__b"><p>Теорию да, из любой точки. Практику нет, она всегда очно с инструктором.</p></div></details>
+        <details class="qa"><summary><span>Есть ли занятия вечером и в выходные?</span></summary><div class="qa__b"><p>Вождение проходит с 6 утра до 10 вечера. Теория утром, днём, вечером и в выходные, есть отдельная группа выходного дня.</p></div></details>
+        <details class="qa"><summary><span>Можно ли выбрать инструктора и машину?</span></summary><div class="qa__b"><p>Можно и то и другое. Если с инструктором не сложилось, скажите менеджеру, вас переведут к другому.</p></div></details>
+        <details class="qa"><summary><span>А если я боюсь садиться за руль?</span></summary><div class="qa__b"><p>Так начинают почти все. Первые занятия проходят на нашем автодроме, без потока и без спешки. Приехать и отработать упражнения можно в любой день, ждать очереди не придётся.</p></div></details>
+        <details class="qa"><summary><span>Как проходит внутренний экзамен?</span></summary><div class="qa__b"><p>По тому же регламенту, что и в ГИБДД: теория и практика. Это репетиция, а не барьер.</p></div></details>
+        <details class="qa"><summary><span>Как проходит экзамен ГИБДД?</span></summary><div class="qa__b"><p>Сначала теория, потом практика в городе. Экзамен принимает ГИБДД. Практику вы откатаете по тем же районам, так что к экзамену и район, и маршруты будут вам знакомы.</p></div></details>
+        <details class="qa"><summary><span>Что нужно для поступления?</span></summary><div class="qa__b"><p>Паспорт, медицинская справка и заявление. Учиться можно с 16 лет, права категории «В» выдают с 18.</p></div></details>
+        <details class="qa"><summary><span>Есть ли рассрочка?</span></summary><div class="qa__b"><p>Есть, без процентов и без банка. Категория «В» делится на три платежа: до начала занятий, через месяц и через два месяца остаток.</p></div></details>
+        <details class="qa"><summary><span>Можно ли вернуть часть денег?</span></summary><div class="qa__b"><p>Да, 13% стоимости обучения возвращаются через налоговую. В конце курса объясним, как это оформить.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Финал ─────────────────────────────────────────────────────── -->
+  <section class="sec sec--final" id="signup">
+    <div class="wrap final">
+      <div class="final__left">
+        <div class="endcard" data-rise>
+          <svg class="endcard__mark" viewBox="0 0 200 172" aria-hidden="true"><use href="#mark"></use></svg>
+          <p class="endcard__word"><span>Автошкола</span><b>АВТОАКАДЕМИЯ</b></p>
+        </div>
+        <h2 class="final__h" data-split="word">Твой путь начинается здесь.</h2>
+        <p class="final__p">Оставьте заявку, менеджер перезвонит и подберёт группу под ваш график.</p>
+        <dl class="final__contacts">
+          <div><dt>Единая справочная</dt><dd><a href="tel:+78314164200">+7 (831) 416-42-00</a></dd></div>
+          <div><dt>Почта</dt><dd><a href="mailto:autoacademiya@yandex.ru">autoacademiya@yandex.ru</a></dd></div>
+          <div><dt>Часы работы</dt><dd>пн-чт 9:00-18:00, пт 9:00-17:00</dd></div>
+        </dl>
+      </div>
+
+      <form class="form" id="form" novalidate>
+        <p class="form__h">Заявка на обучение</p>
+        <label class="field"><span>Как вас зовут</span><input type="text" name="name" required autocomplete="name" placeholder="Имя"></label>
+        <label class="field"><span>Телефон</span><input type="tel" name="phone" required autocomplete="tel" placeholder="+7 (___) ___-__-__"></label>
+        <label class="field"><span>Категория</span>
+          <select name="category">
+            <option>B, механика</option><option>B, автомат</option><option>B, выходного дня</option><option>B, индивидуальное</option><option>A / A1, мотоцикл</option><option>M, мопед и скутер</option><option>Квадроцикл / снегоход</option><option>Пока не решил</option>
+          </select>
+        </label>
+        <label class="field"><span>Филиал</span>
+          <select name="branch">
+            <option>пр. Гагарина, 166</option><option>пр. Гагарина, 115а</option><option>пр. Гагарина, 92</option><option>ул. Медицинская, 1а</option><option>пр. Ленина, 30В</option><option>ул. Народная, 22</option><option>ул. Полтавская, 32</option><option>ул. Русская, 3</option><option>Подскажите ближайший</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="consent" required><span>Согласен на обработку персональных данных и с <a href="documents.html#privacy">политикой конфиденциальности</a>.</span></label>
+        <button class="btn btn--accent btn--full" type="submit">Записаться на обучение</button>
+        <p class="form__ok" id="formOk" hidden>Откроется ваша почта с готовым письмом. Останется нажать «Отправить», и мы перезвоним в течение рабочего дня.</p>
+      </form>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- ══ ПОДВАЛ ══════════════════════════════════════════════════════════ -->
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <div class="foot__brand">
+      <a class="nav__logo" href="#top" aria-label="АвтоАкадемия, на главную">
+        <svg class="nav__mark" viewBox="0 0 200 172" aria-hidden="true"><use href="#mark"></use></svg>
+        <span class="nav__word"><i>Автошкола</i><b>АВТОАКАДЕМИЯ</b></span>
+      </a>
+      <p class="foot__legal">Частное учреждение дополнительного образования «АвтоАкадемия-НН». Юридический адрес: 603032, Нижний Новгород, ул. Архитектурная, д. 8Б.</p>
+      <a class="foot__vk" href="https://vk.com/autoacademiya" rel="noopener">ВКонтакте</a>
+    </div>
+
+    <nav class="foot__col" aria-label="Разделы">
+      <h2>Разделы</h2>
+      <a href="#categories">Категории</a><a href="#learning">Обучение</a><a href="#prices">Цены</a><a href="#fleet">Автопарк</a><a href="#branches">Филиалы</a><a href="#faq">Вопросы</a>
+    </nav>
+
+    <nav class="foot__col" aria-label="Категории обучения">
+      <h2>Категории</h2>
+      <a href="#prices">B, механика и автомат</a><a href="#prices">A и A1, мотоцикл</a><a href="#prices">M, мопед и скутер</a><a href="#prices">A1, квадроцикл и снегоход</a>
+    </nav>
+
+    <div class="foot__col">
+      <h2>Контакты</h2>
+      <a href="tel:+78314164200">+7 (831) 416-42-00</a>
+      <a href="mailto:autoacademiya@yandex.ru">autoacademiya@yandex.ru</a>
+      <a href="documents.html">Сведения об образовательной организации</a>
+      <a href="documents.html#privacy">Политика конфиденциальности</a>
+    </div>
+  </div>
+  <p class="foot__bottom"><span>© <span id="year">2026</span> ЧУ ДО «АвтоАкадемия-НН». Нижний Новгород.</span><span>Не является публичной офертой. Цены и условия уточняйте у менеджера.</span></p>
+</footer>
+
+<!-- ══ МОДАЛЬНОЕ ОКНО ══════════════════════════════════════════════════ -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__back" data-close></div>
+  <div class="modal__win" role="dialog" aria-modal="true" aria-labelledby="modalH">
+    <button class="modal__x" type="button" data-close aria-label="Закрыть">×</button>
+    <p class="modal__h" id="modalH">Записаться на обучение</p>
+    <p class="modal__p">Оставьте телефон, менеджер перезвонит и подберёт группу под ваш график.</p>
+    <form class="form form--modal" id="modalForm" novalidate>
+      <label class="field"><span>Как вас зовут</span><input type="text" name="name" required autocomplete="name" placeholder="Имя"></label>
+      <label class="field"><span>Телефон</span><input type="tel" name="phone" required autocomplete="tel" placeholder="+7 (___) ___-__-__"></label>
+      <label class="field"><span>Категория</span>
+        <select name="category" id="modalCat">
+          <option>B, механика</option><option>B, автомат</option><option>B, выходного дня</option><option>B, индивидуальное</option><option>A / A1, мотоцикл</option><option>M, мопед и скутер</option><option>Квадроцикл / снегоход</option><option>Пока не решил</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="consent" required><span>Согласен на обработку персональных данных.</span></label>
+      <button class="btn btn--accent btn--full" type="submit">Отправить заявку</button>
+      <p class="form__ok" id="modalOk" hidden>Откроется ваша почта с готовым письмом. Останется нажать «Отправить», и мы перезвоним в течение рабочего дня.</p>
+    </form>
+  </div>
+</div>
+
+<div class="dock">
+  <a class="dock__tel" href="tel:+78314164200">Позвонить</a>
+  <button class="dock__btn js-open" type="button">Записаться</button>
+</div>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
