@@ -37,48 +37,168 @@ function rng(seed) {
 
 var reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* ═══ 1. ПРЕЛОАДЕР ═════════════════════════════════════════════════════ */
+/* ═══ 1. ПРЕЛОАДЕР ═════════════════════════════════════════════════════
+   Экран загрузки показывает настоящий прогресс, а не таймер: сайт
+   выкачивает фильм и все картинки с роликами до того, как пустить
+   посетителя листать. Дальше страница уже не подгружает ничего на ходу
+   и не дёргается, что особенно важно на телефоне.
+
+   Фильм весит больше всего, поэтому он занимает 72% шкалы, остальные
+   файлы делят оставшиеся 28% поштучно. */
+var filmBlobUrl = null;                  /* фильм, скачанный прелоадером */
+
 (function loader() {
   var box = $('#loader');
   if (!box) return;
   var bar  = $('#loaderBar');
+  var pct  = $('#loaderPct');
+  var note = $('#loaderNote');
   var car  = $('#loaderCar');
   var path = $('#loaderPath');
   var len  = path && path.getTotalLength ? path.getTotalLength() : 0;
 
-  var shown = 0, target = 0, done = false, t0 = performance.now();
+  var FILM_WEIGHT = 0.72;
+  var HARD_STOP   = 45000;               /* дольше держать людей нельзя */
+
+  var shown = 0, done = false, t0 = performance.now();
+  var filmFrac = 0, othersDone = 0, othersTotal = 1;
+
+  function progress() {
+    var others = othersTotal ? othersDone / othersTotal : 1;
+    return FILM_WEIGHT * filmFrac + (1 - FILM_WEIGHT) * others;
+  }
 
   function finish() {
     if (done) return;
     done = true;
+    if (bar) bar.style.width = '100%';
+    if (pct) pct.textContent = '100%';
     box.classList.add('is-done');
     document.body.classList.remove('is-loading');
     setTimeout(function () { box.remove(); }, 1300);
     start();
   }
 
-  if (reduce.matches) { finish(); return; }
+  /* Список всего, что нужно скачать заранее. Берём из самой страницы,
+     чтобы список не разъезжался с вёрсткой. */
+  function assetList() {
+    var urls = [];
+    function add(u) {
+      if (!u) return;
+      u = u.split('#')[0];
+      if (!u || u.indexOf('data:') === 0 || u.indexOf('blob:') === 0) return;
+      if (urls.indexOf(u) === -1) urls.push(u);
+    }
+    $$('img').forEach(function (i) { add(i.getAttribute('src')); });
+    $$('.path__vid').forEach(function (v) { add(v.getAttribute('src')); add(v.getAttribute('poster')); });
+    $$('image').forEach(function (i) { add(i.getAttribute('href')); });
+    add(POSTER_URL);
+    /* фоновая картинка карточек и страницы документов живёт в CSS */
+    add('assets/img/docs-bg.jpg');
+    return urls;
+  }
+
+  /* Ни один файл не имеет права держать экран загрузки: у каждого свой
+     потолок ожидания. Вкладка, открытая в фоне, умеет подвешивать декод
+     картинок насовсем, и без этого таймера сайт бы там не запустился. */
+  function withCap(promise, ms) {
+    return new Promise(function (res) {
+      var t = setTimeout(res, ms);
+      promise.then(function () { clearTimeout(t); res(); },
+                   function () { clearTimeout(t); res(); });
+    });
+  }
+
+  /* Картинки тянем через Image, а не fetch: так браузер не только скачает
+     файл, но и раскодирует его, и потом покажет мгновенно. Остальное
+     достаточно просто положить в кеш. */
+  function pullOther(url) {
+    var done = function () { othersDone++; };
+    var job;
+    if (/\.(jpe?g|png|webp|avif|gif)$/i.test(url)) {
+      job = new Promise(function (res) {
+        var im = new Image();
+        im.onload = function () {
+          if (!im.decode) return res();
+          withCap(im.decode(), 4000).then(res);   /* декод не обязателен */
+        };
+        im.onerror = function () { res(); };
+        im.src = url;
+      });
+    } else {
+      job = fetch(url, { cache: 'force-cache' })
+        .then(function (r) { return r.ok ? r.blob() : null; })
+        .catch(function () { return null; });
+    }
+    return withCap(job, 15000).then(done);
+  }
+
+  /* Ролики карточек уже в кеше: просим браузер прогреть их буферы,
+     чтобы наведение не ждало ни секунды. */
+  function warmCardVideos() {
+    $$('.path__vid').forEach(function (v) {
+      try { v.preload = 'auto'; v.load(); } catch (e) {}
+    });
+  }
+
+  /* Фильм тянем потоком, чтобы видеть настоящие байты. */
+  function pullFilm() {
+    if (reduce.matches) { filmFrac = 1; return Promise.resolve(); }
+    var ctrl = new AbortController();
+    var watchdog = setTimeout(function () { ctrl.abort(); }, 25000);
+    return fetch(VIDEO_URL, { signal: ctrl.signal }).then(function (res) {
+      if (!res.ok || !res.body) throw new Error('нет видео');
+      var total = Number(res.headers.get('Content-Length')) || VIDEO_BYTES;
+      var reader = res.body.getReader();
+      var chunks = [], got = 0;
+      return (function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) return;
+          clearTimeout(watchdog);
+          watchdog = setTimeout(function () { ctrl.abort(); }, 25000);
+          chunks.push(r.value);
+          got += r.value.length;
+          filmFrac = Math.min(1, got / total);
+          return pump();
+        });
+      })().then(function () {
+        clearTimeout(watchdog);
+        filmBlobUrl = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
+        filmFrac = 1;
+      });
+    }).catch(function () {
+      clearTimeout(watchdog);
+      filmFrac = 1;                      /* без фильма сайт всё равно полон */
+    });
+  }
+
+  var others = assetList();
+  othersTotal = others.length || 1;
+  if (!others.length) othersDone = 1;
+
+  Promise.all([pullFilm()].concat(others.map(pullOther)))
+    .then(function () { warmCardVideos(); setTimeout(finish, 260); });
+
+  setTimeout(finish, HARD_STOP);
 
   function frame(now) {
+    if (done) return;
     var elapsed = now - t0;
-    target = Math.max(target, Math.min(0.94, elapsed / 1600));
-    if (document.readyState === 'complete' || elapsed > 2200) target = Math.max(target, Math.min(1, elapsed / 1150));
-    shown += (target - shown) * 0.09;
+    shown += (progress() - shown) * 0.12;
     if (bar) bar.style.width = (shown * 100).toFixed(1) + '%';
+    if (pct) pct.textContent = Math.round(shown * 100) + '%';
+    if (note && elapsed > 9000 && shown < 0.9) note.textContent = 'Скачиваем видео, чтобы не тормозило';
 
     if (car && len) {
       var t = (elapsed / 2000) % 1;
-      var pt = path.getPointAtLength(t * len);
+      var p2 = path.getPointAtLength(t * len);
       var sc = 1 - t * 0.76;
-      car.setAttribute('transform', 'translate(' + pt.x + ',' + pt.y + ') scale(' + sc.toFixed(3) + ')');
+      car.setAttribute('transform', 'translate(' + p2.x + ',' + p2.y + ') scale(' + sc.toFixed(3) + ')');
       car.style.opacity = t < 0.06 ? (t / 0.06).toFixed(2) : t > 0.86 ? ((1 - t) / 0.14).toFixed(2) : '1';
     }
-
-    if (elapsed > 2700 || (shown > 0.99 && elapsed > 1500)) { finish(); return; }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  setTimeout(finish, 3200);              /* страховка: прелоадер не висит вечно */
 })();
 
 /* ═══ 2. ДРОБЛЕНИЕ ЗАГОЛОВКОВ ══════════════════════════════════════════ */
@@ -282,6 +402,7 @@ function swapFilmIfNeeded() {
   try {
     if (video.src && video.src.indexOf('blob:') === 0) URL.revokeObjectURL(video.src);
   } catch (e) {}
+  filmBlobUrl = null;                    /* скачан другой размер, этот не подходит */
   video.removeAttribute('src');
   video.load();
   if (scrubOn) initMediaOnce();
@@ -291,6 +412,19 @@ TALL_MQL.addEventListener('change', function () {
 });
 
 function loadBlob() {
+  /* Обычный случай: фильм уже скачан экраном загрузки, берём готовое. */
+  if (filmBlobUrl) {
+    video.src = filmBlobUrl;
+    video.load();
+    video.addEventListener('canplay', function () {
+      videoReady = true;
+      film.classList.add('video-ready');
+      if (ringwrap) ringwrap.classList.remove('is-on');
+      requestSeek(filmProgress() * video.duration);
+    }, { once: true });
+    return Promise.resolve();
+  }
+
   if (ringwrap) ringwrap.classList.add('is-on');
   var ctrl = new AbortController();
   var watchdog = setTimeout(function () { ctrl.abort(); }, 20000);
@@ -840,7 +974,14 @@ addEventListener('resize', function () {
   }, 160);
 });
 addEventListener('load', function () { measure(); paintBands(); paintChrome(); });
-if (reduce.matches || document.readyState === 'complete') start();
-setTimeout(start, 3400);
+
+/* Страницу запускает экран загрузки, когда всё скачано. Здесь только
+   подстраховка для страниц без него (например, документов), иначе сайт
+   стартовал бы раньше времени и качал фильм второй раз. */
+if (!document.getElementById('loader')) {
+  if (document.readyState === 'complete') start();
+  addEventListener('load', start);
+  setTimeout(start, 3000);
+}
 
 })();

@@ -88,7 +88,13 @@ button{background:none;border:0;cursor:pointer}
 }
 .loader__word b{font-weight:600;font-size:clamp(20px,2.8vw,32px);letter-spacing:-.01em}
 .loader__bar{width:min(240px,60vw);height:2px;background:var(--line);border-radius:2px;overflow:hidden}
-.loader__bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px}
+.loader__bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px;transition:width .25s linear}
+.loader__meta{
+  display:flex;align-items:baseline;gap:12px;
+  font:500 10px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;
+}
+.loader__meta #loaderPct{color:var(--accent);min-width:4ch}
+.loader__meta #loaderNote{color:var(--text-secondary)}
 
 /* ═══ ФИЛЬМ: фиксированный слой под всей страницей ═════════════════════ */
 .film{position:fixed;inset:0;z-index:0;background:var(--canvas-deep);pointer-events:none}
